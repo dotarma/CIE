@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>CIE — Cursor Invert Everywhere · Live XOR Playground</title>
+  <link rel="stylesheet" href="src/content/cie-content.css">
+  <style>
+    :root {
+      color-scheme: light dark;
+      font-family: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 24px; background: #0f1219; color: #f1f5f9; }
+    .wrap { max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+    header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    h1 { margin: 0; font-size: 22px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .controls select, .controls button, .controls input[type="range"] { accent-color: #60a5fa; }
+    .btn {
+      padding: 6px 12px; border-radius: 7px; border: 1px solid rgba(255,255,255,0.18);
+      background: #1e2433; color: #f8fafc; font-weight: 600; cursor: pointer;
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+    .panel {
+      min-height: 150px; border-radius: 12px; padding: 16px; border: 1px solid rgba(255,255,255,0.14);
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .p-white { background: #ffffff; color: #0f172a; }
+    .p-black { background: #000000; color: #f8fafc; }
+    .p-split { background: linear-gradient(90deg, #ffffff 50%, #000000 50%); color: #fff; text-shadow: 0 1px 3px #000; }
+    .p-checker {
+      background-color: #fff;
+      background-image: linear-gradient(45deg, #000 25%, transparent 25%), linear-gradient(-45deg, #000 25%, transparent 25%),
+                        linear-gradient(45deg, transparent 75%, #000 75%), linear-gradient(-45deg, transparent 75%, #000 75%);
+      background-size: 32px 32px;
+      background-position: 0 0, 0 16px, 16px -16px, -16px 0;
+      color: #fff; text-shadow: 0 1px 4px #000;
+    }
+    .p-color { background: linear-gradient(135deg, #ff1e56, #ffac41, #22c55e, #00b4d8, #7c3aed); color: #fff; text-shadow: 0 1px 3px #000; }
+    .p-gray { background: #808080; color: #ffffff; }
+    .roles { display: flex; flex-wrap: wrap; gap: 10px; background: #171c28; padding: 16px; border-radius: 12px; }
+    .role-box { padding: 10px 14px; border-radius: 8px; background: #232a3b; border: 1px solid rgba(255,255,255,0.12); font-size: 12.5px; }
+    input.demo-text { padding: 8px 10px; border-radius: 6px; border: 1px solid #475569; background: #0f172a; color: #f8fafc; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>CIE — Cursor Invert Everywhere · Live XOR Playground</h1>
+        <small style="color:#94a3b8">Move your mouse across the 50/50 split seam — the cursor splits black-on-white &amp; white-on-black simultaneously like Windows Hardware XOR.</small>
+      </div>
+      <div class="controls">
+        <select id="selStyle" class="btn">
+          <option value="windows-invert">Windows Invert</option>
+          <option value="proximity-cross">Proximity Cross</option>
+          <option value="proximity-dot">Proximity Dot (·)</option>
+          <option value="proximity-dot-square">Proximity Square (▪)</option>
+          <option value="crossplus">CrossPlus</option>
+          <option value="crossquare">Crossquare</option>
+        </select>
+        <label class="btn">Size: <span id="lblSz">32</span>px <input id="slSz" type="range" min="16" max="96" step="2" value="32"></label>
+        <label class="btn"><input id="chkHalo" type="checkbox"> Mid-Gray Halo</label>
+        <button id="btnFs" class="btn" type="button">Test Fullscreen</button>
+      </div>
+    </header>
+
+    <section class="grid">
+      <div class="panel p-white"><strong>Pure White (#FFFFFF)</strong><span>White cursor inverts to pure #000000 black</span></div>
+      <div class="panel p-black"><strong>Pure Black (#000000)</strong><span>White cursor stays crisp #FFFFFF white</span></div>
+      <div class="panel p-split"><strong>50/50 Seam Test</strong><span>Half black / half white per pixel!</span></div>
+      <div class="panel p-checker"><strong>Checkerboard XOR</strong><span>Every pixel computes ~backdrop</span></div>
+      <div class="panel p-color"><strong>Vivid Color Gradient</strong><span>Complementary RGB inversion</span></div>
+      <div class="panel p-gray"><strong>50% Mid-Gray (#808080)</strong><span>Toggle "Mid-Gray Halo" to compare</span></div>
+    </section>
+
+    <section class="roles">
+      <a href="#link" class="role-box" style="color:#93c5fd">Link (pointer)</a>
+      <button class="role-box" type="button" style="color:#f8fafc;cursor:pointer">Button (pointer)</button>
+      <input class="demo-text" type="text" value="Text input (I-beam)">
+      <div class="role-box" style="cursor:crosshair">crosshair</div>
+      <div class="role-box" style="cursor:move">move</div>
+      <div class="role-box" style="cursor:grab">grab</div>
+      <div class="role-box" style="cursor:ns-resize">ns-resize</div>
+      <div class="role-box" style="cursor:ew-resize">ew-resize</div>
+      <div class="role-box" style="cursor:nwse-resize">nwse-resize</div>
+      <div class="role-box" style="cursor:not-allowed">not-allowed</div>
+      <div class="role-box" style="cursor:wait">wait (spin)</div>
+      <div class="role-box" style="cursor:progress">progress (spin)</div>
+      <div class="role-box" style="cursor:help">help</div>
+      <div class="role-box" style="cursor:zoom-in">zoom-in</div>
+      <div id="shadowHost" class="role-box"></div>
+    </section>
+  </div>
+
+  <script src="src/shared/defaults.js"></script>
+  <script src="src/shared/cursors.js"></script>
+  <script src="src/content/cie-content.js"></script>
+  <script>
+    const sel = document.getElementById('selStyle');
+    const sl = document.getElementById('slSz');
+    const lbl = document.getElementById('lblSz');
+    const halo = document.getElementById('chkHalo');
+    const push = () => {
+      lbl.textContent = sl.value;
+      window.__CIE_CONTROL__?.applySettings({
+        enabled: true,
+        style: sel.value,
+        size: Number(sl.value),
+        midGrayHalo: halo.checked,
+        overrideCustomCursors: true,
+        disabledHosts: [],
+        lang: 'en',
+      });
+    };
+    sel.addEventListener('change', push);
+    sl.addEventListener('input', push);
+    halo.addEventListener('change', push);
+    document.getElementById('btnFs').addEventListener('click', () => {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else document.documentElement.requestFullscreen();
+    });
+
+    // Test Shadow DOM cursor hiding & role detection
+    const sr = document.getElementById('shadowHost').attachShadow({ mode: 'open' });
+    sr.innerHTML = '<button style="padding:4px 8px;cursor:pointer">Shadow DOM Button</button>';
+  </script>
+</body>
+</html>

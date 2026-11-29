@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- MANDATORY: Declare support for both light and dark themes -->
+  <meta name="color-scheme" content="light dark">
+  <title>CIE — Cursor Invert Everywhere</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main class="popup">
+    <header class="header">
+      <div class="brand">
+        <img class="brand-icon" src="../icons/icon-48.png" width="28" height="28" alt="CIE icon">
+        <div class="brand-copy">
+          <div class="brand-row">
+            <h1 class="title">CIE</h1>
+            <span id="statusBadge" class="badge">Active</span>
+          </div>
+          <p id="subtitle" class="subtitle">Đảo màu con trỏ chuẩn Windows XOR trên mọi trang web</p>
+        </div>
+      </div>
+      <button id="btnLang" class="lang-btn" type="button" title="Switch language">VI</button>
+    </header>
+
+    <!-- Primary Controls -->
+    <section class="card">
+      <label class="toggle-row" for="chkGlobal">
+        <span class="toggle-copy">
+          <strong id="lblGlobal">Bật đảo màu mọi nơi</strong>
+          <small id="lblGlobalHint">Phím tắt: Alt+Shift+I</small>
+        </span>
+        <input id="chkGlobal" type="checkbox" switch checked>
+      </label>
+
+      <div class="divider"></div>
+
+      <label class="toggle-row" for="chkSite" id="rowSite">
+        <span class="toggle-copy">
+          <strong id="lblSite">Bật trên trang này</strong>
+          <small id="txtSiteHost" class="mono">—</small>
+        </span>
+        <input id="chkSite" type="checkbox" switch checked>
+      </label>
+    </section>
+
+    <!-- Live XOR Inversion Preview Stage -->
+    <section class="card">
+      <div class="section-head">
+        <h2 id="lblPreview">Xem thử XOR trực tiếp</h2>
+        <span id="lblPreviewHint" class="hint">Rê chuột qua vùng trắng, đen &amp; dải màu</span>
+      </div>
+      <div id="previewStage" class="preview-stage" tabindex="0">
+        <div class="zone zone-light"><span>#FFFFFF</span></div>
+        <div class="zone zone-dark"><span>#000000</span></div>
+        <div class="zone zone-gradient"><span>RGB</span></div>
+        <div class="zone zone-gray"><span>#808080</span></div>
+        <div id="previewCursor" class="preview-cursor" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <!-- Style Selector -->
+    <section class="card">
+      <div class="section-head">
+        <h2 id="lblStyle">Kiểu con trỏ</h2>
+        <span id="txtStyleActive" class="pill-mini">Windows Invert</span>
+      </div>
+      <div id="styleGrid" class="style-grid" role="radiogroup" aria-labelledby="lblStyle"></div>
+    </section>
+
+    <!-- Size & Options -->
+    <section class="card">
+      <div class="section-head">
+        <label id="lblSize" for="rngSize">Kích thước con trỏ</label>
+        <span id="txtSizeVal" class="pill-mini mono">32 px</span>
+      </div>
+      <input id="rngSize" class="size-slider" type="range" min="16" max="96" step="2" value="32">
+      <div class="size-presets">
+        <button type="button" class="chip" data-size="24">24px</button>
+        <button type="button" class="chip" data-size="32">32px</button>
+        <button type="button" class="chip" data-size="48">48px</button>
+        <button type="button" class="chip" data-size="64">64px</button>
+      </div>
+
+      <div class="divider"></div>
+
+      <label class="toggle-row compact" for="chkMidGray">
+        <span class="toggle-copy">
+          <strong id="lblMidGray">Viền cứu nền xám 50% (#808080)</strong>
+          <small id="lblMidGrayHint">Thêm viền mảnh giúp con trỏ rõ trên đúng nền xám trung tính</small>
+        </span>
+        <input id="chkMidGray" type="checkbox" switch>
+      </label>
+
+      <label class="toggle-row compact" for="chkOverride">
+        <span class="toggle-copy">
+          <strong id="lblOverride">Ghi đè con trỏ riêng của web</strong>
+          <small id="lblOverrideHint">Đảo màu luôn con trỏ ảnh/CSS riêng</small>
+        </span>
+        <input id="chkOverride" type="checkbox" switch checked>
+      </label>
+    </section>
+
+    <footer class="footer">
+      <span class="meta">CIE v1.0 · Chromium &amp; Firefox</span>
+      <button id="btnReset" class="link-btn" type="button">Khôi phục mặc định</button>
+    </footer>
+  </main>
+
+  <script src="../shared/defaults.js"></script>
+  <script src="../shared/cursors.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

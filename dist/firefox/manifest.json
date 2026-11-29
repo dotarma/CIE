@@ -1,0 +1,71 @@
+{
+  "manifest_version": 3,
+  "name": "CIE — Cursor Invert Everywhere",
+  "short_name": "CIE",
+  "version": "1.0.0",
+  "description": "True Windows-style hardware XOR cursor inversion on every webpage (light, dark, video, iframe & fullscreen) — Chromium & Firefox.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "cie@dotarma.dev",
+      "strict_min_version": "109.0",
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      }
+    }
+  },
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "action": {
+    "default_title": "CIE — Cursor Invert Everywhere (Alt+Shift+I)",
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png"
+    }
+  },
+  "permissions": [
+    "storage",
+    "tabs"
+  ],
+  "background": {
+    "scripts": [
+      "shared/defaults.js",
+      "background/service-worker.js"
+    ]
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*",
+        "file:///*"
+      ],
+      "all_frames": true,
+      "match_about_blank": true,
+      "run_at": "document_start",
+      "css": [
+        "content/cie-content.css"
+      ],
+      "js": [
+        "shared/defaults.js",
+        "shared/cursors.js",
+        "content/cie-content.js"
+      ]
+    }
+  ],
+  "commands": {
+    "toggle-cie": {
+      "suggested_key": {
+        "default": "Alt+Shift+I"
+      },
+      "description": "Toggle Cursor Invert Everywhere on/off"
+    }
+  }
+}

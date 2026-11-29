@@ -1,0 +1,87 @@
+/* CIE — Cursor Invert Everywhere
+ * Core stylesheet injected into every frame.
+ * IMPORTANT: <cie-cursor> is mounted directly on <html> (or fullscreenElement)
+ * with NO ancestor stacking context so `mix-blend-mode: difference` computes
+ * exact Windows-style XOR inversion (~BackdropRGB) against the live webpage!
+ */
+
+html.cie-active.cie-canvas-fix {
+  background-color: Canvas !important;
+}
+
+/* Hide OS cursor cleanly while active; `.cie-probe` disables this for 0ms synchronous role inspection */
+html.cie-active:not(.cie-probe),
+html.cie-active:not(.cie-probe) *,
+html.cie-active:not(.cie-probe) *::before,
+html.cie-active:not(.cie-probe) *::after {
+  cursor: none !important;
+}
+
+cie-cursor {
+  all: initial !important;
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 0 !important;
+  height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  overflow: visible !important;
+  pointer-events: none !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+  z-index: 2147483647 !important;
+  mix-blend-mode: difference !important;
+  isolation: auto !important;
+  contain: none !important;
+  will-change: transform !important;
+  transform: translate3d(-9999px, -9999px, 0) !important;
+  display: block !important;
+  opacity: 0 !important;
+}
+
+cie-cursor[data-visible="1"] {
+  opacity: 1 !important;
+}
+
+cie-cursor svg.cie-svg {
+  display: block !important;
+  overflow: visible !important;
+  pointer-events: none !important;
+  shape-rendering: geometricPrecision !important;
+  transform-box: view-box !important;
+  transform-origin: 16px 16px !important;
+}
+
+/* Optional Mid-Gray Contrast Rescue (#808080 where 255-128=127):
+   adds a crisp subtle outer contrast halo when toggled on in popup */
+cie-cursor[data-midgray="1"] svg.cie-svg {
+  filter: drop-shadow(0 0 0.7px rgba(255, 255, 255, 0.92))
+          drop-shadow(0 0 1.4px rgba(0, 0, 0, 0.55)) !important;
+}
+
+@keyframes cie-rotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+cie-cursor .cie-spin {
+  transform-box: fill-box !important;
+  transform-origin: center !important;
+  animation: cie-rotate 0.85s linear infinite !important;
+}
+
+cie-cursor .cie-spin-sub {
+  transform-box: fill-box !important;
+  transform-origin: center !important;
+  animation: cie-rotate 0.85s linear infinite !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  cie-cursor .cie-spin,
+  cie-cursor .cie-spin-sub {
+    animation: none !important;
+  }
+}
