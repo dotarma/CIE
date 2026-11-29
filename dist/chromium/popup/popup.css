@@ -29,7 +29,6 @@
   --scroll-thumb-light: #64748b;
   --scroll-thumb-dark: #64748b;
 
-  /* Fallback tokens for browsers without light-dark() */
   --bg: var(--bg-light);
   --card: var(--card-light);
   --subtle: var(--subtle-light);
@@ -189,7 +188,7 @@ body {
 
 .lang-btn:focus-visible,
 .chip:focus-visible,
-.style-card:focus-visible,
+.shape-btn:focus-visible,
 .link-btn:focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
@@ -281,7 +280,6 @@ body {
   white-space: normal;
 }
 
-/* Native HTML <input type="checkbox" switch> styling */
 input[type="checkbox"][switch] {
   accent-color: var(--brand);
   margin: 0;
@@ -294,7 +292,6 @@ input[type="checkbox"][switch]:focus-visible {
   outline-offset: 3px;
 }
 
-/* Progressive switch fallback when native `switch` attribute is unsupported (Chromium/Firefox) */
 html.cie-switch-fallback input[type="checkbox"][switch] {
   appearance: none;
   -webkit-appearance: none;
@@ -333,16 +330,15 @@ html.cie-switch-fallback input[type="checkbox"][switch]:disabled {
   cursor: not-allowed;
 }
 
-/* Live XOR Preview Stage */
+/* Live Backdrop Invert Preview Stage — keeps your REAL OS cursor visible! */
 .preview-stage {
   position: relative;
-  height: 76px;
+  height: 80px;
   border-radius: 8px;
   overflow: hidden;
   border: 1px solid var(--border);
   display: grid;
   grid-template-columns: 1fr 1fr 1.1fr 0.9fr;
-  cursor: none;
   user-select: none;
 }
 
@@ -378,94 +374,65 @@ html.cie-switch-fallback input[type="checkbox"][switch]:disabled {
   color: #f8fafc;
 }
 
-.preview-cursor {
+.preview-lens {
   position: absolute;
   top: 0;
   left: 0;
-  width: 0;
-  height: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
   pointer-events: none;
-  mix-blend-mode: difference;
+  -webkit-backdrop-filter: invert(1);
+  backdrop-filter: invert(1);
   will-change: transform;
-  transform: translate3d(84px, 24px, 0);
+  transform: translate3d(58px, 19px, 0);
 }
 
-.preview-cursor svg {
-  display: block;
-  overflow: visible;
+.preview-lens[data-soft="1"] {
+  -webkit-mask-image: radial-gradient(circle, #000 42%, transparent 72%);
+  mask-image: radial-gradient(circle, #000 42%, transparent 72%);
 }
 
-.preview-cursor[data-midgray="1"] svg {
-  filter: drop-shadow(0 0 0.7px rgba(255, 255, 255, 0.92))
-          drop-shadow(0 0 1.4px rgba(0, 0, 0, 0.55));
-}
-
-/* Style Grid */
-.style-grid {
+/* Shape Selector (Circle / Square / Rounded) */
+.shape-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 6px;
 }
 
-.style-card {
+.shape-btn {
   display: flex;
   align-items: center;
-  gap: 8px;
+  justify-content: center;
+  gap: 7px;
   padding: 7px 8px;
   border-radius: 8px;
   border: 1px solid var(--border);
   background: var(--subtle);
   color: var(--text);
-  text-align: left;
+  font-size: 11.5px;
+  font-weight: 600;
   cursor: pointer;
   transition: border-color 140ms ease, transform 140ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 
-.style-card:active {
+.shape-btn:active {
   transform: scale(0.97);
 }
 
-.style-card[aria-checked="true"] {
+.shape-btn[aria-checked="true"] {
   border-color: var(--brand);
   box-shadow: inset 0 0 0 1px var(--brand);
 }
 
-.style-swatch {
-  width: 28px;
-  height: 28px;
-  border-radius: 6px;
-  background: linear-gradient(90deg, #ffffff 50%, #0b0d12 50%);
+.shape-glyph {
+  width: 14px;
+  height: 14px;
+  background: linear-gradient(90deg, #0f172a 50%, #f8fafc 50%);
   border: 1px solid var(--border);
-  display: grid;
-  place-items: center;
   flex-shrink: 0;
-  overflow: hidden;
 }
 
-.style-swatch svg {
-  mix-blend-mode: difference;
-}
-
-.style-meta {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.style-name {
-  font-size: 11.5px;
-  font-weight: 600;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.style-tag {
-  font-size: 10px;
-  color: var(--muted);
-}
-
-/* Range Slider + brand-consistent-forms fallback */
 .size-slider {
   width: 100%;
   margin: 2px 0;
@@ -481,7 +448,7 @@ html.cie-switch-fallback input[type="checkbox"][switch]:disabled {
   input[type="range"].size-slider::-webkit-slider-runnable-track {
     height: 6px;
     border-radius: 4px;
-    background: linear-gradient(to right, var(--brand) var(--progress, 20%), var(--subtle) var(--progress, 20%));
+    background: linear-gradient(to right, var(--brand) var(--progress, 25%), var(--subtle) var(--progress, 25%));
   }
   input[type="range"].size-slider::-webkit-slider-thumb {
     -webkit-appearance: none;
@@ -562,7 +529,7 @@ html.cie-switch-fallback input[type="checkbox"][switch]:disabled {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .style-card,
+  .shape-btn,
   html.cie-switch-fallback input[type="checkbox"][switch],
   html.cie-switch-fallback input[type="checkbox"][switch]::after {
     transition: none !important;

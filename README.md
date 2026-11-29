@@ -9,25 +9,24 @@
 <h1 align="center">CIE — Cursor Invert Everywhere</h1>
 
 <p align="center">
-  Cross-browser <b>Chromium &amp; Firefox</b> Manifest V3 extension bringing true <b>Windows-style per-pixel XOR cursor inversion</b> to every webpage — so your inverted cursor never blends into dark, light, or colorful web backgrounds.
+  Cross-browser <b>Chromium &amp; Firefox</b> Manifest V3 extension that keeps your <b>real OS cursor 100% untouched</b> and inverts webpage colors directly beneath the pointer everywhere via GPU-composited <code>backdrop-filter: invert()</code>.
 </p>
 
 ---
 
 ## Why CIE?
 
-Windows' native 1bpp hardware XOR cursor inversion (`~ScreenColor`) works across desktop apps, but GPU-composited browsers often override or flatten cursors over web content, causing cursors to disappear against matching backgrounds.
+Because modern browsers sandbox the hardware OS cursor outside webpage CSS blending, custom or light/dark Windows cursors often blend into matching web backgrounds.
 
-**CIE** renders a zero-latency, pure `#FFFFFF` vector cursor overlay mounted directly on the root document with CSS `mix-blend-mode: difference` (`|backdrop - 255| = 255 - backdrop`), reproducing authentic Windows XOR pixel inversion across white, black, gradients, videos, Shadow DOM components, iframes, and fullscreen players.
+**CIE** never draws a fake cursor and never hides your real pointer (`cursor: none` is never used). Instead, it tracks a zero-latency GPU **`backdrop-filter: invert(1)`** zone directly under your real pointer across white, black, gradients, videos, iframes, and fullscreen players — keeping your real cursor visible everywhere.
 
 ## Features
 
-- **True Per-Pixel XOR Inversion** — Half black on white, half white on black simultaneously across any edge.
-- **144Hz–240Hz+ Low Latency** — Uses `pointerrawupdate` / `pointermove` + GPU `translate3d` transforms.
-- **Automatic Web Cursor Role Detection** — Zero-flicker synchronous CSS probe + Shadow DOM support (`default`, `pointer`, `text`, `crosshair`, `move`, `grab`, all `resize` axes, `not-allowed`, `help`, `zoom`, animated `wait`/`progress`).
-- **6 Built-in Cursor Styles** — `Windows Invert`, `Proximity Cross`, `Proximity Dot (·)`, `Proximity Square (▪)`, `CrossPlus`, and `Crossquare`.
-- **Customizable & Safe** — Size slider (`16–96 px`), optional **Mid-Gray (`#808080`) Contrast Halo**, per-site toggle, `Alt+Shift+I` global hotkey, optional custom `url()` cursor preservation for web games/Figma, and bilingual **EN / VI** popup with a live XOR preview box.
-- **Fullscreen & Iframe Aware** — Reparents cleanly into `document.fullscreenElement` (using atomic `moveBefore()` with safe fallback) and clears ghost cursors when crossing frames.
+- **Zero Fake Cursors** — Preserves your real Windows/OS cursor (including Proximity, CrossPlus, Crossquare, or Windows Default) at native hardware refresh rate.
+- **GPU Per-Pixel Backdrop Inversion** — Pure `backdrop-filter: invert(1)` (`255 - RGB`) tracking at 144Hz–360Hz via `pointerrawupdate` / `pointermove` + `translate3d`.
+- **Clean, Minimal Controls** — Shape (`Circle`, `Square`, `Rounded`), size slider (`16–128 px`), inversion strength (`25–100%`), optional soft feathered edge, per-site toggle, and global `Alt+Shift+I` shortcut.
+- **English Default + Full EN/VI i18n** — Includes official WebExtension `_locales/en` and `_locales/vi` manifests plus an instant **EN / VI** popup switcher with a live invert preview sandbox.
+- **Fullscreen & Iframe Aware** — Reparents cleanly into `document.fullscreenElement` (using atomic `moveBefore()` with safe fallback) and hides cleanly when leaving frames.
 
 ---
 
@@ -38,21 +37,21 @@ Windows' native 1bpp hardware XOR cursor inversion (`~ScreenColor`) works across
 2. Enable **Developer mode**.
 3. Click **Load unpacked** and select `CIE/dist/chromium/`.
 
-*(To also invert local HTML files like `test-playground.html`, enable **Allow access to file URLs** on the CIE extension details card.)*
+*(To also run on local HTML files like `test-playground.html`, enable **Allow access to file URLs** on CIE's extension details card.)*
 
 ### Firefox (Firefox 109+, Zen, LibreWolf, Floorp)
 1. Open `about:debugging#/runtime/this-firefox`.
-2. Click **Load Temporary Add-on…** and select `CIE/dist/firefox/manifest.json` (or `CIE/dist/CIE-firefox-v1.0.0.xpi`).
+2. Click **Load Temporary Add-on…** and select `CIE/dist/firefox/manifest.json` (or `CIE/dist/CIE-firefox-v1.1.0.xpi`).
 
 ### Build & Test from Source
-Requires Node.js 18+ (and Python + Pillow only if regenerating PNG icons):
+Requires Node.js 18+:
 
 ```powershell
 node scripts/build.mjs
 node scripts/test-cie.mjs
 ```
 
-Open [test-playground.html](test-playground.html) in any browser to test CIE offline across pure white, pure black, 50/50 split seam, checkerboard, RGB gradient, `#808080` mid-gray, Shadow DOM, and fullscreen.
+Open [test-playground.html](test-playground.html) in any browser to test CIE offline across pure white, pure black, 50/50 split seam, checkerboard, RGB gradient, `#808080` mid-gray, and fullscreen.
 
 ---
 

@@ -1,9 +1,10 @@
 {
   "manifest_version": 3,
-  "name": "CIE — Cursor Invert Everywhere",
+  "default_locale": "en",
+  "name": "__MSG_extName__",
   "short_name": "CIE",
-  "version": "1.0.0",
-  "description": "True Windows-style hardware XOR cursor inversion on every webpage (light, dark, video, iframe & fullscreen) — Chromium & Firefox.",
+  "version": "1.1.0",
+  "description": "__MSG_extDescription__",
   "browser_specific_settings": {
     "gecko": {
       "id": "cie@dotarma.dev",
@@ -20,7 +21,7 @@
     "128": "icons/icon-128.png"
   },
   "action": {
-    "default_title": "CIE — Cursor Invert Everywhere (Alt+Shift+I)",
+    "default_title": "__MSG_actionTitle__",
     "default_popup": "popup/popup.html",
     "default_icon": {
       "16": "icons/icon-16.png",
@@ -53,7 +54,6 @@
       ],
       "js": [
         "shared/defaults.js",
-        "shared/cursors.js",
         "content/cie-content.js"
       ]
     }
@@ -63,7 +63,7 @@
       "suggested_key": {
         "default": "Alt+Shift+I"
       },
-      "description": "Toggle Cursor Invert Everywhere on/off"
+      "description": "__MSG_cmdToggleDesc__"
     }
   }
 }

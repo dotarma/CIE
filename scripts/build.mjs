@@ -3,8 +3,8 @@
  * Zero-dependency build script generating:
  *   - dist/chromium/            (unpacked Chrome / Edge / Brave / Opera / Vivaldi MV3)
  *   - dist/firefox/             (unpacked Firefox / Zen / LibreWolf MV3)
- *   - dist/CIE-chromium-v1.0.0.zip
- *   - dist/CIE-firefox-v1.0.0.xpi
+ *   - dist/CIE-chromium-v1.1.0.zip
+ *   - dist/CIE-firefox-v1.1.0.xpi
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -16,7 +16,7 @@ const rootDir = path.resolve(__dirname, '..');
 const srcDir = path.join(rootDir, 'src');
 const distDir = path.join(rootDir, 'dist');
 
-const SHARED_SUBDIRS = ['shared', 'content', 'background', 'popup', 'icons'];
+const SHARED_SUBDIRS = ['shared', 'content', 'background', 'popup', 'icons', '_locales'];
 
 function copyDir(src, dst) {
   fs.mkdirSync(dst, { recursive: true });
@@ -28,7 +28,6 @@ function copyDir(src, dst) {
   }
 }
 
-// Pure-Node POSIX-path ZIP/XPI creator (avoids Windows backslash entries that break Firefox AMO)
 const CRC_TABLE = (() => {
   const t = new Uint32Array(256);
   for (let i = 0; i < 256; i++) {
@@ -73,8 +72,8 @@ function writeZip(sourceDir, outFile) {
     const local = Buffer.alloc(30 + nameBuf.length);
     local.writeUInt32LE(0x04034b50, 0);
     local.writeUInt16LE(20, 4);
-    local.writeUInt16LE(0x0800, 6); // UTF-8
-    local.writeUInt16LE(8, 8); // deflate
+    local.writeUInt16LE(0x0800, 6);
+    local.writeUInt16LE(8, 8);
     local.writeUInt16LE(0, 10);
     local.writeUInt16LE(0, 12);
     local.writeUInt32LE(crc, 14);
@@ -143,6 +142,7 @@ function buildTarget(target, manifestFile, archiveExt) {
   console.log(`[OK] Built dist/${target}/ + ${path.basename(archivePath)} (${kb} KB)`);
 }
 
+fs.rmSync(distDir, { recursive: true, force: true });
 fs.mkdirSync(distDir, { recursive: true });
 buildTarget('chromium', 'manifest.chromium.json', 'zip');
 buildTarget('firefox', 'manifest.firefox.json', 'xpi');

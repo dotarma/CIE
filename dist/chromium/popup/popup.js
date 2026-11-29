@@ -1,13 +1,12 @@
 /**
  * CIE — Cursor Invert Everywhere
- * Popup controller with live XOR preview stage, per-site toggles, and EN/VI i18n.
+ * Popup controller for pure backdrop-filter inversion lens (zero fake cursors, English default + VI toggle).
  */
 (() => {
   'use strict';
 
   const api = globalThis.browser ?? globalThis.chrome;
-  const { CIE_DEFAULTS, CIE_STYLES, CIE_I18N, normalizeHost, sanitizeSettings } = globalThis.__CIE_SHARED__;
-  const { buildCursorSvg } = globalThis.__CIE_CURSORS__;
+  const { CIE_DEFAULTS, CIE_SHAPES, CIE_I18N, getShapeRadius, normalizeHost, sanitizeSettings } = globalThis.__CIE_SHARED__;
 
   // Progressive fallback for HTML <input type="checkbox" switch> when unsupported (Chromium / Firefox)
   if (!('switch' in HTMLInputElement.prototype)) {
@@ -31,27 +30,26 @@
     lblPreview: document.getElementById('lblPreview'),
     lblPreviewHint: document.getElementById('lblPreviewHint'),
     previewStage: document.getElementById('previewStage'),
-    previewCursor: document.getElementById('previewCursor'),
-    lblStyle: document.getElementById('lblStyle'),
-    txtStyleActive: document.getElementById('txtStyleActive'),
-    styleGrid: document.getElementById('styleGrid'),
+    previewLens: document.getElementById('previewLens'),
+    lblShape: document.getElementById('lblShape'),
+    txtShapeActive: document.getElementById('txtShapeActive'),
+    shapeGrid: document.getElementById('shapeGrid'),
     lblSize: document.getElementById('lblSize'),
     txtSizeVal: document.getElementById('txtSizeVal'),
     rngSize: document.getElementById('rngSize'),
-    chkMidGray: document.getElementById('chkMidGray'),
-    lblMidGray: document.getElementById('lblMidGray'),
-    lblMidGrayHint: document.getElementById('lblMidGrayHint'),
-    chkOverride: document.getElementById('chkOverride'),
-    lblOverride: document.getElementById('lblOverride'),
-    lblOverrideHint: document.getElementById('lblOverrideHint'),
+    lblStrength: document.getElementById('lblStrength'),
+    txtStrengthVal: document.getElementById('txtStrengthVal'),
+    rngStrength: document.getElementById('rngStrength'),
+    chkSoftEdge: document.getElementById('chkSoftEdge'),
+    lblSoftEdge: document.getElementById('lblSoftEdge'),
+    lblSoftEdgeHint: document.getElementById('lblSoftEdgeHint'),
     btnReset: document.getElementById('btnReset'),
   };
 
   let state = sanitizeSettings(CIE_DEFAULTS);
   let tabHost = { host: '', restricted: true, isFile: false };
   let activeTabId = null;
-  let previewHotX = 4;
-  let previewHotY = 3;
+  let previewSize = 38;
 
   function getStore() {
     return api?.storage?.sync ?? api?.storage?.local;
@@ -90,73 +88,63 @@
         const res = api.tabs.sendMessage(activeTabId, { type: 'CIE_APPLY_SETTINGS', settings: state });
         if (res && typeof res.catch === 'function') res.catch(() => {});
       } catch {
-        /* tab may not have content script (e.g. chrome://) */
+        /* restricted page */
       }
     }
     render();
   }
 
-  function parseSvgElement(markup) {
-    const doc = new DOMParser().parseFromString(markup, 'image/svg+xml');
-    return document.importNode(doc.documentElement, true);
-  }
-
-  function buildStyleGrid() {
-    els.styleGrid.replaceChildren();
+  function buildShapeGrid() {
+    els.shapeGrid.replaceChildren();
     const isVi = state.lang === 'vi';
-    for (const s of CIE_STYLES) {
+    for (const sh of CIE_SHAPES) {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'style-card';
+      btn.className = 'shape-btn';
       btn.setAttribute('role', 'radio');
-      btn.setAttribute('aria-checked', state.style === s.id ? 'true' : 'false');
-      btn.title = isVi ? s.descVi : s.descEn;
+      btn.setAttribute('aria-checked', state.shape === sh.id ? 'true' : 'false');
 
-      const swatch = document.createElement('span');
-      swatch.className = 'style-swatch';
-      const { markup } = buildCursorSvg(s.id, 'default', 20);
-      swatch.appendChild(parseSvgElement(markup));
+      const glyph = document.createElement('span');
+      glyph.className = 'shape-glyph';
+      glyph.style.borderRadius = sh.radius;
 
-      const meta = document.createElement('span');
-      meta.className = 'style-meta';
-      const name = document.createElement('span');
-      name.className = 'style-name';
-      name.textContent = isVi ? s.nameVi : s.nameEn;
-      const tag = document.createElement('span');
-      tag.className = 'style-tag';
-      tag.textContent = s.tag;
+      const label = document.createElement('span');
+      label.textContent = isVi ? sh.nameVi : sh.nameEn;
 
-      meta.append(name, tag);
-      btn.append(swatch, meta);
-      btn.addEventListener('click', () => persistSettings({ ...state, style: s.id }));
-      els.styleGrid.appendChild(btn);
+      btn.append(glyph, label);
+      btn.addEventListener('click', () => persistSettings({ ...state, shape: sh.id }));
+      els.shapeGrid.appendChild(btn);
     }
   }
 
-  function renderPreviewCursor(center = false) {
-    const previewSz = Math.min(48, Math.max(20, Math.round(state.size * 0.9)));
-    const { markup, hotX, hotY } = buildCursorSvg(state.style, 'default', previewSz);
-    previewHotX = hotX;
-    previewHotY = hotY;
-    els.previewCursor.setAttribute('data-midgray', state.midGrayHalo ? '1' : '0');
-    els.previewCursor.replaceChildren(parseSvgElement(markup));
+  function renderPreviewLens(center = false) {
+    previewSize = Math.min(62, Math.max(18, Math.round(state.size * 0.85)));
+    const inv = (state.strength / 100).toFixed(2);
+    els.previewLens.style.width = `${previewSize}px`;
+    els.previewLens.style.height = `${previewSize}px`;
+    els.previewLens.style.borderRadius = getShapeRadius(state.shape);
+    els.previewLens.style.webkitBackdropFilter = `invert(${inv})`;
+    els.previewLens.style.backdropFilter = `invert(${inv})`;
+    els.previewLens.setAttribute('data-soft', state.softEdge ? '1' : '0');
     if (center) {
       const rect = els.previewStage.getBoundingClientRect();
       const cx = (rect.width || 308) * 0.25;
-      const cy = (rect.height || 76) * 0.45;
-      els.previewCursor.style.transform = `translate3d(${cx - previewHotX}px, ${cy - previewHotY}px, 0)`;
+      const cy = (rect.height || 80) * 0.5;
+      els.previewLens.style.transform = `translate3d(${cx - previewSize / 2}px, ${cy - previewSize / 2}px, 0)`;
     }
   }
 
   function syncRangeFallbackProgress() {
     if (!CSS.supports('accent-color', 'auto')) {
-      const pct = ((state.size - 16) / (96 - 16)) * 100;
-      els.rngSize.style.setProperty('--progress', `${pct}%`);
+      const pctSize = ((state.size - 16) / (128 - 16)) * 100;
+      const pctStr = ((state.strength - 25) / (100 - 25)) * 100;
+      els.rngSize.style.setProperty('--progress', `${pctSize}%`);
+      els.rngStrength.style.setProperty('--progress', `${pctStr}%`);
     }
   }
 
   function render() {
-    const t = CIE_I18N[state.lang] || CIE_I18N.vi;
+    const t = CIE_I18N[state.lang] || CIE_I18N.en;
     document.documentElement.lang = state.lang;
     els.btnLang.textContent = state.lang.toUpperCase();
     els.subtitle.textContent = t.subtitle;
@@ -165,23 +153,23 @@
     els.lblSite.textContent = t.thisSite;
     els.lblPreview.textContent = t.previewTitle;
     els.lblPreviewHint.textContent = t.previewHint;
-    els.lblStyle.textContent = t.styleTitle;
+    els.lblShape.textContent = t.shapeTitle;
     els.lblSize.textContent = t.sizeTitle;
-    els.lblMidGray.textContent = t.midGrayLabel;
-    els.lblMidGrayHint.textContent = t.midGrayHint;
-    els.lblOverride.textContent = t.overrideLabel;
-    els.lblOverrideHint.textContent = t.overrideHint;
+    els.lblStrength.textContent = t.strengthTitle;
+    els.lblSoftEdge.textContent = t.softEdgeLabel;
+    els.lblSoftEdgeHint.textContent = t.softEdgeHint;
     els.btnReset.textContent = t.resetBtn;
 
     els.chkGlobal.checked = state.enabled;
-    els.chkMidGray.checked = state.midGrayHalo;
-    els.chkOverride.checked = state.overrideCustomCursors;
+    els.chkSoftEdge.checked = state.softEdge;
     els.rngSize.value = String(state.size);
     els.txtSizeVal.textContent = `${state.size} px`;
+    els.rngStrength.value = String(state.strength);
+    els.txtStrengthVal.textContent = `${state.strength}%`;
     syncRangeFallbackProgress();
 
-    const styleObj = CIE_STYLES.find((s) => s.id === state.style) || CIE_STYLES[0];
-    els.txtStyleActive.textContent = state.lang === 'vi' ? styleObj.nameVi : styleObj.nameEn;
+    const shapeObj = CIE_SHAPES.find((s) => s.id === state.shape) || CIE_SHAPES[0];
+    els.txtShapeActive.textContent = state.lang === 'vi' ? shapeObj.nameVi : shapeObj.nameEn;
 
     for (const chip of document.querySelectorAll('.chip[data-size]')) {
       chip.classList.toggle('active', Number(chip.dataset.size) === state.size);
@@ -211,13 +199,12 @@
       els.statusBadge.dataset.state = 'on';
     }
 
-    buildStyleGrid();
-    renderPreviewCursor(false);
+    buildShapeGrid();
+    renderPreviewLens(false);
   }
 
-  // Event listeners
   els.btnLang.addEventListener('click', () => {
-    persistSettings({ ...state, lang: state.lang === 'vi' ? 'en' : 'vi' });
+    persistSettings({ ...state, lang: state.lang === 'en' ? 'vi' : 'en' });
   });
 
   els.chkGlobal.addEventListener('change', () => {
@@ -236,30 +223,29 @@
     persistSettings({ ...state, size: Number(els.rngSize.value) });
   });
 
+  els.rngStrength.addEventListener('input', () => {
+    persistSettings({ ...state, strength: Number(els.rngStrength.value) });
+  });
+
   for (const chip of document.querySelectorAll('.chip[data-size]')) {
     chip.addEventListener('click', () => {
       persistSettings({ ...state, size: Number(chip.dataset.size) });
     });
   }
 
-  els.chkMidGray.addEventListener('change', () => {
-    persistSettings({ ...state, midGrayHalo: els.chkMidGray.checked });
-  });
-
-  els.chkOverride.addEventListener('change', () => {
-    persistSettings({ ...state, overrideCustomCursors: els.chkOverride.checked });
+  els.chkSoftEdge.addEventListener('change', () => {
+    persistSettings({ ...state, softEdge: els.chkSoftEdge.checked });
   });
 
   els.btnReset.addEventListener('click', () => {
     persistSettings({ ...CIE_DEFAULTS, lang: state.lang });
   });
 
-  // Live preview cursor tracking inside popup stage
   els.previewStage.addEventListener('pointermove', (e) => {
     const rect = els.previewStage.getBoundingClientRect();
-    const x = e.clientX - rect.left - previewHotX;
-    const y = e.clientY - rect.top - previewHotY;
-    els.previewCursor.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+    const x = e.clientX - rect.left - previewSize / 2;
+    const y = e.clientY - rect.top - previewSize / 2;
+    els.previewLens.style.transform = `translate3d(${x}px, ${y}px, 0)`;
   });
 
   async function init() {
@@ -277,7 +263,7 @@
       tabHost = { host: '', restricted: true, isFile: false };
     }
     render();
-    renderPreviewCursor(true);
+    renderPreviewLens(true);
   }
 
   init();

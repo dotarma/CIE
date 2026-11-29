@@ -1,113 +1,71 @@
 /**
  * CIE — Cursor Invert Everywhere
- * Shared configuration defaults, cursor catalog, and EN/VI localization.
+ * Pure cursor-following backdrop inversion lens (zero fake cursors — keeps your real OS cursor 100% intact).
  */
 (() => {
   'use strict';
 
   const CIE_DEFAULTS = Object.freeze({
     enabled: true,
-    style: 'windows-invert',
-    size: 32,
-    midGrayHalo: false,
-    overrideCustomCursors: true,
+    shape: 'circle',
+    size: 40,
+    strength: 100,
+    softEdge: false,
     disabledHosts: [],
-    lang: 'vi',
+    lang: 'en',
   });
 
-  const CIE_STYLES = Object.freeze([
-    {
-      id: 'windows-invert',
-      nameEn: 'Windows Invert',
-      nameVi: 'Windows Đảo Màu',
-      tag: 'Arrow · XOR',
-      descEn: 'Authentic Windows Inverted arrow, hand & I-beam',
-      descVi: 'Mũi tên, bàn tay & I-beam đảo màu chuẩn Windows',
-    },
-    {
-      id: 'proximity-cross',
-      nameEn: 'Proximity Cross',
-      nameVi: 'Proximity Cross',
-      tag: 'Cross + Dot',
-      descEn: 'Tapered 4-arm magnetic cross with floating dot',
-      descVi: 'Chữ thập 4 cánh vát từ trường + chấm tâm nổi',
-    },
-    {
-      id: 'proximity-dot',
-      nameEn: 'Proximity Dot',
-      nameVi: 'Proximity Dot (·)',
-      tag: 'Dynamic Dot',
-      descEn: 'Pure singular dot that morphs into halo & I-beam',
-      descVi: 'Chấm tròn đơn thuần biến hình theo ngữ cảnh',
-    },
-    {
-      id: 'proximity-dot-square',
-      nameEn: 'Proximity Square',
-      nameVi: 'Proximity Square (▪)',
-      tag: '100% Square',
-      descEn: 'Orthogonal sharp square dot with zero curves',
-      descVi: 'Chấm vuông góc cạnh 100%, không bo tròn',
-    },
-    {
-      id: 'crossplus',
-      nameEn: 'CrossPlus',
-      nameVi: 'CrossPlus',
-      tag: 'Precision +',
-      descEn: 'Bold architectural crosshair with center gap',
-      descVi: 'Tâm chữ thập sắc nét hở tâm chính giữa',
-    },
-    {
-      id: 'crossquare',
-      nameEn: 'Crossquare',
-      nameVi: 'Crossquare',
-      tag: 'Square Cross',
-      descEn: 'Square-framed precision crosshair',
-      descVi: 'Chữ thập kết hợp khung vuông góc cạnh',
-    },
+  const CIE_SHAPES = Object.freeze([
+    { id: 'circle', radius: '50%', nameEn: 'Circle', nameVi: 'Tròn' },
+    { id: 'square', radius: '0px', nameEn: 'Square', nameVi: 'Vuông' },
+    { id: 'rounded', radius: '22%', nameEn: 'Rounded', nameVi: 'Bo góc' },
   ]);
 
   const CIE_I18N = Object.freeze({
     en: {
-      subtitle: 'True Windows XOR Cursor Inversion on Every Webpage',
+      subtitle: 'Inverts webpage colors beneath your real OS cursor everywhere',
       globalEnable: 'Invert Everywhere',
-      globalHint: 'Shortcut: Alt+Shift+I',
+      globalHint: 'Keeps your real Windows cursor · Alt+Shift+I',
       thisSite: 'Active on this site',
       siteRestricted: 'Browser internal page (restricted)',
       siteLocal: 'Local file',
-      previewTitle: 'Live XOR Preview',
-      previewHint: 'Move cursor across light, dark & color zones',
-      styleTitle: 'Cursor Style',
-      sizeTitle: 'Cursor Size',
-      midGrayLabel: 'Mid-Gray Contrast Halo',
-      midGrayHint: 'Adds subtle rim so cursor stays visible on exact #808080 gray',
-      overrideLabel: 'Override Custom Site Cursors',
-      overrideHint: 'Also invert custom image/CSS cursors (disable for web games/Figma)',
+      previewTitle: 'Live Invert Preview',
+      previewHint: 'Move your real cursor across light, dark & color zones',
+      shapeTitle: 'Invert Zone Shape',
+      sizeTitle: 'Invert Zone Size',
+      strengthTitle: 'Inversion Strength',
+      softEdgeLabel: 'Soft Feathered Edge',
+      softEdgeHint: 'Blends the inversion border smoothly instead of a crisp hard edge',
       resetBtn: 'Reset Defaults',
       statusOn: 'Active',
       statusOff: 'Paused',
       statusSiteOff: 'Off on site',
     },
     vi: {
-      subtitle: 'Đảo màu con trỏ chuẩn Windows XOR trên mọi trang web',
-      globalEnable: 'Bật đảo màu mọi nơi',
-      globalHint: 'Phím tắt: Alt+Shift+I',
+      subtitle: 'Đảo màu nền trang web ngay dưới con trỏ Windows thật mọi nơi',
+      globalEnable: 'Đảo màu mọi nơi',
+      globalHint: 'Giữ nguyên 100% con trỏ Windows thật · Alt+Shift+I',
       thisSite: 'Bật trên trang này',
       siteRestricted: 'Trang nội bộ trình duyệt (bị khóa)',
       siteLocal: 'Tệp cục bộ',
-      previewTitle: 'Xem thử XOR trực tiếp',
-      previewHint: 'Rê chuột qua vùng trắng, đen & dải màu bên dưới',
-      styleTitle: 'Kiểu con trỏ',
-      sizeTitle: 'Kích thước con trỏ',
-      midGrayLabel: 'Viền cứu nền xám 50% (#808080)',
-      midGrayHint: 'Thêm viền mảnh giúp con trỏ vẫn rõ trên đúng nền xám trung tính',
-      overrideLabel: 'Ghi đè con trỏ riêng của web',
-      overrideHint: 'Đảo màu luôn con trỏ ảnh/CSS riêng (tắt nếu chơi game web/Figma)',
+      previewTitle: 'Xem thử đảo màu trực tiếp',
+      previewHint: 'Rê con trỏ thật của bạn qua vùng trắng, đen & dải màu',
+      shapeTitle: 'Hình dạng vùng đảo màu',
+      sizeTitle: 'Kích thước vùng đảo màu',
+      strengthTitle: 'Cường độ đảo màu',
+      softEdgeLabel: 'Làm mềm viền vùng đảo màu',
+      softEdgeHint: 'Tán nhẹ mép vùng đảo màu thay vì cắt sắc cạnh',
       resetBtn: 'Khôi phục mặc định',
       statusOn: 'Đang bật',
       statusOff: 'Đã tắt',
       statusSiteOff: 'Tắt ở trang này',
     },
   });
+
+  function getShapeRadius(shapeId) {
+    const found = CIE_SHAPES.find((s) => s.id === shapeId);
+    return found ? found.radius : '50%';
+  }
 
   function normalizeHost(urlStr) {
     if (!urlStr || typeof urlStr !== 'string') return { host: '', restricted: true, isFile: false };
@@ -136,25 +94,26 @@
 
   function sanitizeSettings(raw) {
     const src = raw && typeof raw === 'object' ? raw : {};
-    const validStyles = new Set(CIE_STYLES.map((s) => s.id));
+    const validShapes = new Set(CIE_SHAPES.map((s) => s.id));
     const sizeNum = Number(src.size);
-    const size = Number.isFinite(sizeNum) ? Math.min(96, Math.max(16, Math.round(sizeNum))) : CIE_DEFAULTS.size;
+    const size = Number.isFinite(sizeNum) ? Math.min(128, Math.max(16, Math.round(sizeNum))) : CIE_DEFAULTS.size;
+    const strNum = Number(src.strength);
+    const strength = Number.isFinite(strNum) ? Math.min(100, Math.max(25, Math.round(strNum))) : CIE_DEFAULTS.strength;
     const disabledHosts = Array.isArray(src.disabledHosts)
       ? Array.from(new Set(src.disabledHosts.filter((x) => typeof x === 'string' && x.trim().length > 0).map((x) => x.toLowerCase())))
       : [];
     return {
       enabled: typeof src.enabled === 'boolean' ? src.enabled : CIE_DEFAULTS.enabled,
-      style: validStyles.has(src.style) ? src.style : CIE_DEFAULTS.style,
+      shape: validShapes.has(src.shape) ? src.shape : CIE_DEFAULTS.shape,
       size,
-      midGrayHalo: typeof src.midGrayHalo === 'boolean' ? src.midGrayHalo : CIE_DEFAULTS.midGrayHalo,
-      overrideCustomCursors:
-        typeof src.overrideCustomCursors === 'boolean' ? src.overrideCustomCursors : CIE_DEFAULTS.overrideCustomCursors,
+      strength,
+      softEdge: typeof src.softEdge === 'boolean' ? src.softEdge : CIE_DEFAULTS.softEdge,
       disabledHosts,
       lang: src.lang === 'en' || src.lang === 'vi' ? src.lang : CIE_DEFAULTS.lang,
     };
   }
 
-  const exported = { CIE_DEFAULTS, CIE_STYLES, CIE_I18N, normalizeHost, sanitizeSettings };
+  const exported = { CIE_DEFAULTS, CIE_SHAPES, CIE_I18N, getShapeRadius, normalizeHost, sanitizeSettings };
   globalThis.__CIE_SHARED__ = exported;
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = exported;

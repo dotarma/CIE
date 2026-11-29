@@ -1,0 +1,18 @@
+{
+  "extName": {
+    "message": "CIE — Đảo Màu Con Trỏ Mọi Nơi",
+    "description": "Tên tiện ích"
+  },
+  "extDescription": {
+    "message": "Giữ nguyên con trỏ Windows thật và đảo màu nền trang web ngay dưới đầu chuột mọi nơi (nền sáng, tối, video, iframe & toàn màn hình).",
+    "description": "Mô tả tiện ích"
+  },
+  "actionTitle": {
+    "message": "CIE — Đảo Màu Con Trỏ Mọi Nơi (Alt+Shift+I)",
+    "description": "Chú thích nút thanh công cụ"
+  },
+  "cmdToggleDesc": {
+    "message": "Bật hoặc tắt đảo màu con trỏ mọi nơi",
+    "description": "Mô tả phím tắt"
+  }
+}

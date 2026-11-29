@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -18,18 +18,18 @@
             <h1 class="title">CIE</h1>
             <span id="statusBadge" class="badge">Active</span>
           </div>
-          <p id="subtitle" class="subtitle">Đảo màu con trỏ chuẩn Windows XOR trên mọi trang web</p>
+          <p id="subtitle" class="subtitle">Inverts webpage colors beneath your real OS cursor everywhere</p>
         </div>
       </div>
-      <button id="btnLang" class="lang-btn" type="button" title="Switch language">VI</button>
+      <button id="btnLang" class="lang-btn" type="button" title="Switch language (EN / VI)">EN</button>
     </header>
 
     <!-- Primary Controls -->
     <section class="card">
       <label class="toggle-row" for="chkGlobal">
         <span class="toggle-copy">
-          <strong id="lblGlobal">Bật đảo màu mọi nơi</strong>
-          <small id="lblGlobalHint">Phím tắt: Alt+Shift+I</small>
+          <strong id="lblGlobal">Invert Everywhere</strong>
+          <small id="lblGlobalHint">Keeps your real Windows cursor · Alt+Shift+I</small>
         </span>
         <input id="chkGlobal" type="checkbox" switch checked>
       </label>
@@ -38,78 +38,74 @@
 
       <label class="toggle-row" for="chkSite" id="rowSite">
         <span class="toggle-copy">
-          <strong id="lblSite">Bật trên trang này</strong>
+          <strong id="lblSite">Active on this site</strong>
           <small id="txtSiteHost" class="mono">—</small>
         </span>
         <input id="chkSite" type="checkbox" switch checked>
       </label>
     </section>
 
-    <!-- Live XOR Inversion Preview Stage -->
+    <!-- Live Backdrop Invert Preview (uses your REAL OS cursor!) -->
     <section class="card">
       <div class="section-head">
-        <h2 id="lblPreview">Xem thử XOR trực tiếp</h2>
-        <span id="lblPreviewHint" class="hint">Rê chuột qua vùng trắng, đen &amp; dải màu</span>
+        <h2 id="lblPreview">Live Invert Preview</h2>
+        <span id="lblPreviewHint" class="hint">Move your real cursor across light, dark &amp; color zones</span>
       </div>
       <div id="previewStage" class="preview-stage" tabindex="0">
         <div class="zone zone-light"><span>#FFFFFF</span></div>
         <div class="zone zone-dark"><span>#000000</span></div>
         <div class="zone zone-gradient"><span>RGB</span></div>
         <div class="zone zone-gray"><span>#808080</span></div>
-        <div id="previewCursor" class="preview-cursor" aria-hidden="true"></div>
+        <div id="previewLens" class="preview-lens" aria-hidden="true"></div>
       </div>
     </section>
 
-    <!-- Style Selector -->
+    <!-- Invert Lens Shape & Size -->
     <section class="card">
       <div class="section-head">
-        <h2 id="lblStyle">Kiểu con trỏ</h2>
-        <span id="txtStyleActive" class="pill-mini">Windows Invert</span>
+        <h2 id="lblShape">Invert Zone Shape</h2>
+        <span id="txtShapeActive" class="pill-mini">Circle</span>
       </div>
-      <div id="styleGrid" class="style-grid" role="radiogroup" aria-labelledby="lblStyle"></div>
-    </section>
+      <div id="shapeGrid" class="shape-grid" role="radiogroup" aria-labelledby="lblShape"></div>
 
-    <!-- Size & Options -->
-    <section class="card">
+      <div class="divider"></div>
+
       <div class="section-head">
-        <label id="lblSize" for="rngSize">Kích thước con trỏ</label>
-        <span id="txtSizeVal" class="pill-mini mono">32 px</span>
+        <label id="lblSize" for="rngSize">Invert Zone Size</label>
+        <span id="txtSizeVal" class="pill-mini mono">40 px</span>
       </div>
-      <input id="rngSize" class="size-slider" type="range" min="16" max="96" step="2" value="32">
+      <input id="rngSize" class="size-slider" type="range" min="16" max="128" step="2" value="40">
       <div class="size-presets">
-        <button type="button" class="chip" data-size="24">24px</button>
-        <button type="button" class="chip" data-size="32">32px</button>
-        <button type="button" class="chip" data-size="48">48px</button>
-        <button type="button" class="chip" data-size="64">64px</button>
+        <button type="button" class="chip" data-size="28">28px</button>
+        <button type="button" class="chip" data-size="40">40px</button>
+        <button type="button" class="chip" data-size="56">56px</button>
+        <button type="button" class="chip" data-size="72">72px</button>
       </div>
 
       <div class="divider"></div>
 
-      <label class="toggle-row compact" for="chkMidGray">
-        <span class="toggle-copy">
-          <strong id="lblMidGray">Viền cứu nền xám 50% (#808080)</strong>
-          <small id="lblMidGrayHint">Thêm viền mảnh giúp con trỏ rõ trên đúng nền xám trung tính</small>
-        </span>
-        <input id="chkMidGray" type="checkbox" switch>
-      </label>
+      <div class="section-head">
+        <label id="lblStrength" for="rngStrength">Inversion Strength</label>
+        <span id="txtStrengthVal" class="pill-mini mono">100%</span>
+      </div>
+      <input id="rngStrength" class="size-slider" type="range" min="25" max="100" step="5" value="100">
 
-      <label class="toggle-row compact" for="chkOverride">
+      <label class="toggle-row compact" for="chkSoftEdge">
         <span class="toggle-copy">
-          <strong id="lblOverride">Ghi đè con trỏ riêng của web</strong>
-          <small id="lblOverrideHint">Đảo màu luôn con trỏ ảnh/CSS riêng</small>
+          <strong id="lblSoftEdge">Soft Feathered Edge</strong>
+          <small id="lblSoftEdgeHint">Blends the inversion border smoothly instead of a crisp hard edge</small>
         </span>
-        <input id="chkOverride" type="checkbox" switch checked>
+        <input id="chkSoftEdge" type="checkbox" switch>
       </label>
     </section>
 
     <footer class="footer">
-      <span class="meta">CIE v1.0 · Chromium &amp; Firefox</span>
-      <button id="btnReset" class="link-btn" type="button">Khôi phục mặc định</button>
+      <span class="meta">CIE v1.1 · Chromium &amp; Firefox</span>
+      <button id="btnReset" class="link-btn" type="button">Reset Defaults</button>
     </footer>
   </main>
 
   <script src="../shared/defaults.js"></script>
-  <script src="../shared/cursors.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

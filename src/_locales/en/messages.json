@@ -1,0 +1,18 @@
+{
+  "extName": {
+    "message": "CIE — Cursor Invert Everywhere",
+    "description": "Extension name"
+  },
+  "extDescription": {
+    "message": "Keep your real OS cursor untouched and invert webpage colors directly beneath it everywhere (light, dark, video, iframe & fullscreen).",
+    "description": "Extension description"
+  },
+  "actionTitle": {
+    "message": "CIE — Cursor Invert Everywhere (Alt+Shift+I)",
+    "description": "Toolbar button tooltip"
+  },
+  "cmdToggleDesc": {
+    "message": "Toggle Cursor Invert Everywhere on or off",
+    "description": "Keyboard shortcut description"
+  }
+}
